@@ -2,7 +2,7 @@
 // Everything is calculated in the browser from base stats (pokedex.json); nothing is sent anywhere.
 const section = document.getElementById("view-rank");   // the Tools tab
 const view = document.getElementById("tool-rank");        // the Rank checker pane inside it
-import { loadImage, readBars, readText, textToolLoaded } from "./scan.js";
+import { loadImage, readBars, readText, textToolLoaded, warmUp } from "./scan.js";
 
 const LEAGUES = [{ name: "Great", cap: 1500 }, { name: "Ultra", cap: 2500 }, { name: "Master", cap: 99999 }];
 // minimum IV per stat depending on where the Pokémon came from
@@ -387,7 +387,7 @@ function bind() {
       setSel(b.dataset.k, !fromScan);
       if (fromScan) checkScan();
     }
-    else if (act === "shot") view.querySelector("#rk-file").click();
+    else if (act === "shot") { view.querySelector("#rk-file").click(); warmUp(); }
     else if (act === "alt") { const [p, r, t] = b.dataset.v.split("/").map(Number); lastScan = { ...lastScan, a: p, d: r, s: t }; setIVs(p, r, t); checkScan(); }
     else if (act === "add" && validIV()) {
       const entry = { k: b.dataset.k, a: +iv.a, d: +iv.d, s: +iv.s, cap: +settings.cap };

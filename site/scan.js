@@ -97,11 +97,14 @@ function worker() {
   return workerP;
 }
 export const textToolLoaded = () => workerP !== null;
+// start the text tool while the person is still picking a screenshot, so it's ready when they've chosen
+export function warmUp() { worker().catch(() => {}); }
 
 // copy part of the canvas, optionally keeping only near-white pixels (as black on white) for the white CP digits
 function crop(src, y0, y1, whiteOnly, x0 = 0, x1 = src.width) {
   const sw = Math.max(1, x1 - x0), sh = Math.max(1, y1 - y0);
-  const k = Math.max(1, 1100 / src.width);        // small screenshots: enlarge so the text is big enough to read
+  const k = whiteOnly ? Math.max(1, 1100 / src.width)   // small screenshots: enlarge so the CP digits are big enough to read
+    : Math.min(1, 1100 / src.width);                    // very large screenshots: shrink, it's quicker and the name is big
   const W = Math.round(sw * k), h = Math.round(sh * k);
   const c = document.createElement("canvas");
   c.width = W; c.height = h;
@@ -123,15 +126,16 @@ function crop(src, y0, y1, whiteOnly, x0 = 0, x1 = src.width) {
 // Returns {lines: [{text, h}], cp, hp} (cp / hp are null when not found)
 export async function readText(canvas, barsTop) {
   const w = await worker();
-  const bottom = barsTop || Math.round(canvas.height * 0.75);
-  const main = await w.recognize(crop(canvas, 0, bottom, false));
+  const W = canvas.width, H = canvas.height;
+  // name and HP sit in the middle band above the IV bars
+  const bottom = barsTop || Math.round(H * 0.75);
+  const main = await w.recognize(crop(canvas, Math.min(Math.round(H * 0.2), bottom - 1), bottom, false, Math.round(W * 0.1), Math.round(W * 0.9)));
   const lines = (main.data.lines || []).map(l => ({ text: l.text.trim(), h: l.bbox.y1 - l.bbox.y0 }));
   const all = main.data.text || "";
   let hp = null;
   const hm = all.match(/(\d{1,4})\s*[\/|l]\s*(\d{1,4})\s*HP/i);
   if (hm) hp = +hm[2];
   // CP is white text over the background picture: read it from the top middle, keeping only white pixels
-  const W = canvas.width, H = canvas.height;
   const top = await w.recognize(crop(canvas, Math.round(H * 0.02), Math.round(H * 0.15), true, Math.round(W * 0.15), Math.round(W * 0.85)));
   const cp = cpFrom(top.data.words || []);
   return { lines, cp, hp };
