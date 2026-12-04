@@ -100,27 +100,83 @@ export const textToolLoaded = () => workerP !== null;
 // start the text tool while the person is still picking a screenshot, so it's ready when they've chosen
 export function warmUp() { worker().catch(() => {}); }
 
-// copy part of the canvas, optionally keeping only near-white pixels (as black on white) for the white CP digits
-function crop(src, y0, y1, whiteOnly, x0 = 0, x1 = src.width) {
-  const sw = Math.max(1, x1 - x0), sh = Math.max(1, y1 - y0);
-  const k = whiteOnly ? Math.max(1, 1100 / src.width)   // small screenshots: enlarge so the CP digits are big enough to read
-    : Math.min(1, 1100 / src.width);                    // very large screenshots: shrink, it's quicker and the name is big
-  const W = Math.round(sw * k), h = Math.round(sh * k);
+// copy part of the canvas at a standard size: large screenshots are shrunk (quicker), small ones enlarged (small text reads better)
+function crop(src, y0, y1, x0 = 0, x1 = src.width) {
+  const sw = Math.max(1, x1 - x0), sh = Math.max(1, y1 - y0), k = 1100 / src.width;
   const c = document.createElement("canvas");
-  c.width = W; c.height = h;
+  c.width = Math.round(sw * k); c.height = Math.round(sh * k);
+  const cx = c.getContext("2d");
+  cx.imageSmoothingQuality = "high";
+  cx.drawImage(src, x0, y0, sw, sh, 0, 0, c.width, c.height);
+  return c;
+}
+
+// ---------- CP: thin white digits over the background picture
+const isWhite = (r, g, b) => Math.min(r, g, b) > 180 && Math.max(r, g, b) - Math.min(r, g, b) < 35;
+// white pixels of an area, as a 0/1 mask, scaled by k
+function whiteMask(src, x0, y0, sw, sh, k) {
+  const W = Math.max(1, Math.round(sw * k)), H = Math.max(1, Math.round(sh * k));
+  const c = document.createElement("canvas");
+  c.width = W; c.height = H;
   const cx = c.getContext("2d", { willReadFrequently: true });
   cx.imageSmoothingQuality = "high";
-  cx.drawImage(src, x0, y0, sw, sh, 0, 0, W, h);
-  if (whiteOnly) {
-    const d = cx.getImageData(0, 0, W, h), p = d.data;
-    for (let i = 0; i < p.length; i += 4) {
-      const mx = Math.max(p[i], p[i + 1], p[i + 2]), mn = Math.min(p[i], p[i + 1], p[i + 2]);
-      const v = mn > 205 && mx - mn < 30 ? 0 : 255;
-      p[i] = p[i + 1] = p[i + 2] = v;
+  cx.drawImage(src, x0, y0, sw, sh, 0, 0, W, H);
+  const p = cx.getImageData(0, 0, W, H).data, m = new Uint8Array(W * H);
+  for (let j = 0; j < W * H; j++) m[j] = isWhite(p[j * 4], p[j * 4 + 1], p[j * 4 + 2]) ? 1 : 0;
+  return { m, W, H };
+}
+// separate white shapes: [{x0, y0, x1, y1}]
+function shapes({ m, W, H }) {
+  const seen = new Uint8Array(W * H), out = [], q = new Int32Array(W * H);
+  for (let s = 0; s < W * H; s++) {
+    if (!m[s] || seen[s]) continue;
+    let n = 0, head = 0, x0 = W, y0 = H, x1 = 0, y1 = 0;
+    q[n++] = s; seen[s] = 1;
+    while (head < n) {
+      const j = q[head++], x = j % W, y = (j / W) | 0;
+      if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
+      for (const o of [j - 1, j + 1, j - W, j + W]) {
+        if (o < 0 || o >= W * H || seen[o] || !m[o] || (o === j - 1 && x === 0) || (o === j + 1 && x === W - 1)) continue;
+        seen[o] = 1; q[n++] = o;
+      }
     }
-    cx.putImageData(d, 0, 0);
+    out.push({ x0, y0, x1, y1, touches: x0 === 0 || y0 === 0 || x1 === W - 1 || y1 === H - 1 });
   }
-  return c;
+  return out;
+}
+// Finds the CP digits (the tallest row of same-height white shapes at the top), then reads just those.
+async function readCP(w, canvas) {
+  const W = canvas.width, H = canvas.height;
+  const ax = Math.round(W * 0.1), ay = Math.round(H * 0.02), aw = Math.round(W * 0.8), ah = Math.round(H * 0.14);
+  const k = Math.min(1, 800 / W);
+  const sh = shapes(whiteMask(canvas, ax, ay, aw, ah, k))
+    .filter(b => { const h = b.y1 - b.y0 + 1, wd = b.x1 - b.x0 + 1; return !b.touches && h >= H * k * 0.015 && h <= H * k * 0.06 && wd <= h * 1.2; });
+  if (!sh.length) return null;
+  const top = sh.reduce((a, b) => (b.y1 - b.y0 > a.y1 - a.y0 ? b : a)), th = top.y1 - top.y0 + 1;
+  const digits = sh.filter(b => b.y1 - b.y0 + 1 >= th * 0.8 && b.y0 < top.y1 && b.y1 > top.y0).sort((a, b) => a.x0 - b.x0);
+  if (digits.length < 2 || digits.length > 4) return null;
+  // the digits' box, back in screenshot pixels, with some margin
+  const pad = th * 0.35;
+  const bx = ax + (digits[0].x0 - pad) / k, by = ay + (top.y0 - pad) / k;
+  const bw = (digits[digits.length - 1].x1 - digits[0].x0 + 1 + 2 * pad) / k, bh = (th + 2 * pad) / k;
+  // redraw as black digits on white, about 40 px tall, strokes thickened a little (the font is very thin)
+  const s2 = 40 / (th / k), mask = whiteMask(canvas, bx, by, bw, bh, s2), { W: w2, H: h2 } = mask;
+  const thick = new Uint8Array(w2 * h2);
+  for (let y = 1; y < h2 - 1; y++) for (let x = 1; x < w2 - 1; x++) {
+    const j = y * w2 + x, m = mask.m;
+    thick[j] = m[j] | m[j - 1] | m[j + 1] | m[j - w2] | m[j + w2];
+  }
+  const c = document.createElement("canvas");
+  c.width = w2; c.height = h2;
+  const cx = c.getContext("2d"), img = cx.createImageData(w2, h2);
+  for (let j = 0; j < w2 * h2; j++) { const v = thick[j] ? 0 : 255; img.data[j * 4] = img.data[j * 4 + 1] = img.data[j * 4 + 2] = v; img.data[j * 4 + 3] = 255; }
+  cx.putImageData(img, 0, 0);
+  await w.setParameters({ tessedit_char_whitelist: "0123456789", tessedit_pageseg_mode: "7" });
+  let text = "";
+  try { text = ((await w.recognize(c)).data.text || "").replace(/\D/g, ""); }
+  finally { await w.setParameters({ tessedit_char_whitelist: "", tessedit_pageseg_mode: "6" }); }
+  // one character per shape: anything else is a misread, and a wrong CP is worse than none
+  return text.length === digits.length && +text >= 10 ? +text : null;
 }
 
 // Returns {lines: [{text, h}], cp, hp} (cp / hp are null when not found)
@@ -129,22 +185,12 @@ export async function readText(canvas, barsTop) {
   const W = canvas.width, H = canvas.height;
   // name and HP sit in the middle band above the IV bars
   const bottom = barsTop || Math.round(H * 0.75);
-  const main = await w.recognize(crop(canvas, Math.min(Math.round(H * 0.2), bottom - 1), bottom, false, Math.round(W * 0.1), Math.round(W * 0.9)));
+  const main = await w.recognize(crop(canvas, Math.min(Math.round(H * 0.2), bottom - 1), bottom, Math.round(W * 0.1), Math.round(W * 0.9)));
   const lines = (main.data.lines || []).map(l => ({ text: l.text.trim(), h: l.bbox.y1 - l.bbox.y0 }));
   const all = main.data.text || "";
   let hp = null;
   const hm = all.match(/(\d{1,4})\s*[\/|l]\s*(\d{1,4})\s*HP/i);
   if (hm) hp = +hm[2];
-  // CP is white text over the background picture: read it from the top middle, keeping only white pixels
-  const top = await w.recognize(crop(canvas, Math.round(H * 0.02), Math.round(H * 0.15), true, Math.round(W * 0.15), Math.round(W * 0.85)));
-  const cp = cpFrom(top.data.words || []);
+  const cp = await readCP(w, canvas);
   return { lines, cp, hp };
-}
-// the CP number is the tallest number up there (the clock in the status bar is much smaller)
-function cpFrom(words) {
-  const nums = words.map(w => ({ t: w.text.replace(/[oO]/g, "0"), h: w.bbox.y1 - w.bbox.y0 }))
-    .filter(w => !w.t.includes(":") && /\d{2,5}/.test(w.t)).sort((p, q) => q.h - p.h);
-  if (!nums.length) return null;
-  const n = +nums[0].t.match(/\d{2,5}/)[0];
-  return n >= 10 ? n : null;
 }
