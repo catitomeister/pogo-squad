@@ -2,6 +2,7 @@
 // Everything is calculated in the browser from base stats (pokedex.json); nothing is sent anywhere.
 const section = document.getElementById("view-rank");   // the Tools tab
 const view = document.getElementById("tool-rank");        // the Rank checker pane inside it
+import { loadImage, readBars, readText, textToolLoaded } from "./scan.js";
 
 const LEAGUES = [{ name: "Great", cap: 1500 }, { name: "Ultra", cap: 2500 }, { name: "Master", cap: 99999 }];
 // minimum IV per stat depending on where the Pokémon came from
@@ -107,6 +108,9 @@ function skeleton() {
     <h2 class="sec">Rank checker</h2>
     <p class="sec-sub">Where a Pokémon's IVs rank in Great, Ultra and Master League. Worked out on your phone; nothing is sent anywhere.</p>
     <div class="rk-card">
+      <button type="button" class="rk-shot" data-act="shot">📷 Read from screenshot</button>
+      <input id="rk-file" type="file" accept="image/*" hidden>
+      <div id="rk-scan" class="rk-scan" aria-live="polite"><p class="rk-legend">Use the appraisal screen. Your screenshot stays on your phone.</p></div>
       <label class="rk-lab" for="rk-q">Pokémon</label>
       <input id="rk-q" class="rk-in" type="search" placeholder="Type a name, e.g. Zorua" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
       <div id="rk-sugg" class="rk-sugg"></div>
@@ -224,14 +228,112 @@ function renderSearch() {
 }
 
 // ---------- events
-function setSel(k) {
+function setSel(k, focus = true) {
   sel = k;
   store.set("pogo.rank.last", k);
   view.querySelector("#rk-q").value = dex.m[k][0];
   view.querySelector("#rk-sugg").innerHTML = "";
   target = null;
   renderOut(); renderSearch();
-  view.querySelector("#rk-a").focus();
+  if (focus) view.querySelector("#rk-a").focus();
+}
+
+// ---------- read from a screenshot
+// the name shown in the game: no region prefix, no "(form)"
+const baseName = label => label.replace(/^(Alolan|Galarian|Hisuian|Paldean) /, "").replace(/ \(.*\)$/, "");
+const norm = t => t.toLowerCase().replace(/[^a-z0-9♀♂]/g, "");
+let byBase = null;
+function nameKeys(lines) {
+  if (!byBase) {
+    byBase = new Map();
+    for (const n of names) { const b = norm(baseName(n.label)); if (!byBase.has(b)) byBase.set(b, []); byBase.get(b).push(n.k); }
+  }
+  const dist = (a, b) => {                       // edit distance, for one misread letter
+    const d = Array.from({ length: a.length + 1 }, (_, i) => [i]);
+    for (let j = 1; j <= b.length; j++) d[0][j] = j;
+    for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++)
+      d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    return d[a.length][b.length];
+  };
+  for (const exact of [true, false]) {
+    for (const l of [...lines].sort((p, q) => q.h - p.h)) {        // biggest text first: the name is the largest
+      const words = l.text.split(/\s+/);
+      const tries = [l.text, ...words, ...words.slice(1).map((w, i) => words[i] + " " + w)].map(norm).filter(t => t.length >= 3);
+      for (const t of tries) {
+        if (exact && byBase.has(t)) return byBase.get(t);
+        if (!exact && t.length >= 5) for (const [b, ks] of byBase) if (Math.abs(b.length - t.length) <= 1 && dist(b, t) <= 1) return ks;
+      }
+    }
+  }
+  return null;
+}
+// do these IVs give exactly this CP and HP at some level?
+function fits(key, a, d, s, cp, hp) {
+  const [, ba, bd, bs] = dex.m[key];
+  for (const m of cpm) {
+    const c = Math.max(10, Math.floor((ba + a) * Math.sqrt(bd + d) * Math.sqrt(bs + s) * m * m / 10));
+    if (c === cp && Math.max(10, Math.floor((bs + s) * m)) === hp) return true;
+  }
+  return false;
+}
+function setIVs(a, d, s) {
+  [["a", a], ["d", d], ["s", s]].forEach(([k, v]) => {
+    iv[k] = String(v);
+    const el = view.querySelector("#rk-" + k);
+    el.value = String(v); el.classList.add("rk-new");
+  });
+  renderOut();
+}
+function scanMsg(html) { view.querySelector("#rk-scan").innerHTML = html; }
+let scanRun = 0, lastScan = null;
+async function scan(file) {
+  const run = ++scanRun;
+  scanMsg(`<p class="rk-legend">Reading the IVs…</p>`);
+  let canvas, bars;
+  try { canvas = await loadImage(file); bars = readBars(canvas); } catch { bars = null; }
+  if (run !== scanRun) return;
+  if (!bars) { scanMsg(`<p class="rk-warn">Couldn't find the IV bars. Use the appraisal screen with all 3 bars showing.</p>`); return; }
+  const [a, d, s] = bars.iv;
+  setIVs(a, d, s);
+  scanMsg(`<p class="rk-legend">IVs ${a}/${d}/${s}. Reading the name${textToolLoaded() ? "" : " (the first time takes a few seconds)"}…</p>`);
+  let text = null;
+  try { text = await readText(canvas, bars.top); } catch {}
+  if (run !== scanRun) return;
+  lastScan = { a, d, s, cp: text && text.cp, hp: text && text.hp, keys: text ? nameKeys(text.lines) : null };
+  const { keys, cp, hp } = lastScan;
+  const q = view.querySelector("#rk-q");
+  if (!keys) {
+    scanMsg(`<p class="rk-warn">IVs ${a}/${d}/${s}. Couldn't read the name${text ? "" : " (no connection?)"}, so check the Pokémon above or type it.</p>`);
+    q.classList.remove("rk-new");
+    return;
+  }
+  const ok = cp && hp ? keys.filter(k => fits(k, a, d, s, cp, hp)) : [];
+  const pick = keys.length === 1 ? keys[0] : ok.length === 1 ? ok[0] : null;
+  if (!pick) {                                                   // same name, several forms: let them choose
+    sel = null; q.value = baseName(dex.m[keys[0]][0]); q.classList.add("rk-new");
+    renderOut(); renderSearch();
+    view.querySelector("#rk-sugg").innerHTML = `<div class="rk-lab">Which ${esc(q.value)}?</div>` + keys.map(k =>
+      `<button type="button" class="rk-pick" data-act="pick" data-k="${esc(k)}">${pic(k)}<em>${esc(dex.m[k][0])}</em><span>#${parseInt(k)}</span></button>`).join("");
+    scanMsg(`<p class="rk-legend">IVs ${a}/${d}/${s}. Pick the form below.</p>`);
+    return;
+  }
+  setSel(pick, false);
+  q.classList.add("rk-new");
+  checkScan();
+}
+// after the Pokémon is known: do the CP and HP on the screenshot agree with the IVs?
+function checkScan() {
+  if (!lastScan || !sel) return;
+  const { a, d, s, cp, hp } = lastScan, name = esc(dex.m[sel][0]);
+  if (!cp || !hp) { scanMsg(`<p class="rk-ok">✓ ${name} ${a}/${d}/${s}. Tap a box to fix.</p>`); return; }
+  if (fits(sel, a, d, s, cp, hp)) { scanMsg(`<p class="rk-ok">✓ ${name} ${a}/${d}/${s}, matches CP ${cp} and HP ${hp}.</p>`); return; }
+  const alt = [];
+  for (const x of [-1, 0, 1]) for (const y of [-1, 0, 1]) for (const z of [-1, 0, 1]) {
+    const [p, r, t] = [a + x, d + y, s + z];
+    if ([p, r, t].every(v => v >= 0 && v <= 15) && (x || y || z) && fits(sel, p, r, t, cp, hp)) alt.push([p, r, t]);
+  }
+  scanMsg(`<p class="rk-warn">CP ${cp} and HP ${hp} on the screenshot don't fit ${a}/${d}/${s}. Check the IVs${alt.length ? " or use:" : "."}</p>`
+    + (alt.length ? `<div class="rk-acts">${alt.slice(0, 3).map(v => `<button type="button" class="rk-btn" data-act="alt" data-v="${v.join("/")}">${v.join("/")}</button>`).join("")}</div>` : ""));
 }
 async function copy(text, btn) {
   try { await navigator.clipboard.writeText(text); btn.textContent = "Copied ✓"; }
@@ -247,9 +349,11 @@ function bind() {
   view.addEventListener("input", e => {
     const t = e.target;
     if (t.id === "rk-q") {
+      t.classList.remove("rk-new");
       if (sel && t.value.trim().toLowerCase() !== dex.m[sel][0].toLowerCase()) { sel = null; renderOut(); renderSearch(); }
       renderSuggest(t.value);
     } else if (["rk-a", "rk-d", "rk-s"].includes(t.id)) {
+      t.classList.remove("rk-new");
       let v = t.value.replace(/\D/g, "").slice(0, 2);
       if (v !== "" && +v > 15) v = "15";
       t.value = v;
@@ -266,7 +370,8 @@ function bind() {
   });
   view.addEventListener("change", e => {
     const t = e.target;
-    if (t.id === "rk-cap" || t.id === "rk-src") {
+    if (t.id === "rk-file") { if (t.files[0]) scan(t.files[0]); t.value = ""; }
+    else if (t.id === "rk-cap" || t.id === "rk-src") {
       settings = { cap: +view.querySelector("#rk-cap").value, src: +view.querySelector("#rk-src").value };
       store.set("pogo.rank.settings", settings);
       renderSettingsSummary(); renderOut(); renderSearch();
@@ -277,7 +382,13 @@ function bind() {
     const b = e.target.closest("[data-act]");
     if (!b) return;
     const act = b.dataset.act;
-    if (act === "pick") setSel(b.dataset.k);
+    if (act === "pick") {
+      const fromScan = lastScan && view.querySelector("#rk-q").classList.contains("rk-new");
+      setSel(b.dataset.k, !fromScan);
+      if (fromScan) checkScan();
+    }
+    else if (act === "shot") view.querySelector("#rk-file").click();
+    else if (act === "alt") { const [p, r, t] = b.dataset.v.split("/").map(Number); lastScan = { ...lastScan, a: p, d: r, s: t }; setIVs(p, r, t); checkScan(); }
     else if (act === "add" && validIV()) {
       const entry = { k: b.dataset.k, a: +iv.a, d: +iv.d, s: +iv.s, cap: +settings.cap };
       const sig = `${entry.k}|${entry.a}|${entry.d}|${entry.s}|${entry.cap}`;

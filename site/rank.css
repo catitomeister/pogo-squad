@@ -55,3 +55,10 @@
 .rk-x { appearance: none; border: 0; background: none; color: var(--muted); font-size: 1rem; cursor: pointer; padding: 2px 6px; }
 .rk-link { appearance: none; border: 0; background: none; color: var(--accent); font: 700 0.85rem var(--f-body); cursor: pointer; padding: 8px 2px; }
 .rk-code { display: block; font: 500 0.95rem var(--f-data); background: var(--chip); border-radius: 10px; padding: 10px 12px; margin: 8px 0; word-break: break-all; user-select: all; }
+
+/* Read from screenshot */
+.rk-shot { appearance: none; border: 1px dashed var(--muted); background: var(--bg); color: var(--ink); font: 700 0.95rem var(--f-body); padding: 10px 12px; border-radius: 10px; cursor: pointer; }
+.rk-scan .rk-legend, .rk-scan .rk-warn, .rk-scan .rk-ok { margin: 2px 0; }
+.rk-scan .rk-acts { padding: 6px 0 2px; }
+.rk-ok { color: var(--live); font-size: 0.9rem; font-weight: 700; margin: 2px; }
+.rk-in.rk-new { border-color: var(--live); box-shadow: 0 0 0 1px var(--live); color: var(--live); }
