@@ -62,3 +62,9 @@
 .rk-scan .rk-acts { padding: 6px 0 2px; }
 .rk-ok { color: var(--live); font-size: 0.9rem; font-weight: 700; margin: 2px; }
 .rk-in.rk-new { border-color: var(--live); box-shadow: 0 0 0 1px var(--live); color: var(--live); }
+
+/* Shadow */
+.rk-chk { display: inline-flex; align-items: center; gap: 8px; margin-top: 12px; font-weight: 600; cursor: pointer; }
+.rk-chk input { width: 20px; height: 20px; accent-color: #7b3fbf; }
+.rk-shtag { display: inline-block; width: fit-content; align-self: flex-start; padding: 1px 7px; border-radius: 999px; background: #7b3fbf; color: #fff; font-size: .75em; font-weight: 700; vertical-align: middle; }
+.rk-pur { color: #7b3fbf; font-weight: 600; }

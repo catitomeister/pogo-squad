@@ -20,12 +20,13 @@ const store = {
 
 let dex = null, cpm = null, names = [];
 let settings = { cap: 50, src: 0, ...store.get("pogo.rank.settings", {}) };
-let list = store.get("pogo.rank.list", []);          // [{k, a, d, s, cap}]
+let list = store.get("pogo.rank.list", []);          // [{k, a, d, s, cap, sh?}]
 let sel = null;                                       // key of the Pokémon you typed, e.g. "570:Normal"
 let iv = { a: "", d: "", s: "" };
+let shadow = false;                                   // Shadow ticked: same ranks, plus what it would rank if purified
 let sortLeague = 0, searchLeague = 0, searchTop = 25, target = null;
 const openState = {};                                 // result card key -> open?
-const added = new Set();                              // "k|a|d|s|cap" just added to the compare list
+const added = new Set();                              // "k|a|d|s|cap|sh" just added to the compare list
 
 // ---------- the maths
 const cache = new Map();
@@ -120,6 +121,7 @@ function skeleton() {
         <label>Defense<input id="rk-d" class="rk-in" inputmode="numeric" maxlength="2" placeholder="0–15"></label>
         <label>HP<input id="rk-s" class="rk-in" inputmode="numeric" maxlength="2" placeholder="0–15"></label>
       </div>
+      <label class="rk-chk"><input type="checkbox" id="rk-sh"> Shadow</label>
       <details class="rk-set"><summary id="rk-setsum"></summary>
         <label class="rk-lab" for="rk-cap">Level cap</label>
         <select id="rk-cap" class="rk-in"><option value="50">50 (normal)</option><option value="51">51 (Best Buddy)</option></select>
@@ -156,18 +158,21 @@ function renderSuggest(q) {
 
 function cardHtml(key, a, d, s, cap, floor, open) {
   const m = dex.m[key], i = a * 256 + d * 16 + s;
+  const up = v => Math.min(15, v + 2), pi = up(a) * 256 + up(d) * 16 + up(s);   // purifying adds 2 to each IV (max 15)
   const res = LEAGUES.map((L, li) => {
     const t = table(key, li, cap), r = t.rank[i], lv = 1 + t.lvl[i] / 2;
-    return { L, r, pct: t.prod[i] / t.best * 100, cp: t.cp[i], lv, xl: lv > 40, best: ivOf(t.order[0]), from: floor > 0 ? rankFrom(t, i, floor) : null };
+    return { L, r, pct: t.prod[i] / t.best * 100, cp: t.cp[i], lv, xl: lv > 40, best: ivOf(t.order[0]), from: floor > 0 ? rankFrom(t, i, floor) : null,
+      pur: shadow ? t.rank[pi] : 0 };
   });
-  const sig = `${key}|${a}|${d}|${s}|${cap}`;
+  const sig = `${key}|${a}|${d}|${s}|${cap}|${shadow ? 1 : 0}`;
   const same = table(key, 0, cap).lvl.every(l => l === (cap - 1) * 2);   // never reaches 1500 CP: every league ranks it the same
   return `<details class="rk-mon" data-k="${esc(key)}"${open ? " open" : ""}>
-    <summary>${pic(key)}<span class="rk-t"><b>${esc(m[0])}</b><span class="rk-sum">${res.map(x => `${x.L.name} #${x.r}`).join(" · ")}</span></span></summary>
+    <summary>${pic(key)}<span class="rk-t"><b>${esc(m[0])}</b>${shadow ? ` <span class="rk-shtag">Shadow</span>` : ""}<span class="rk-sum">${res.map(x => `${x.L.name} #${x.r}`).join(" · ")}</span></span></summary>
     ${res.map(x => `<div class="rk-row">
       <b>${x.L.name}</b>
-      <span>#${x.r} <small>of 4096</small> · ${x.pct.toFixed(1)}%<br><small>CP ${x.cp} · Lv ${x.lv}${x.xl ? " · needs XL" : ""} · best ${x.best}${x.from ? ` · #${x.from[0]} of ${x.from[1]} from this source` : ""}</small></span>
+      <span>#${x.r} <small>of 4096</small> · ${x.pct.toFixed(1)}%<br><small>CP ${x.cp} · Lv ${x.lv}${x.xl ? " · needs XL" : ""} · best ${x.best}${x.from ? ` · #${x.from[0]} of ${x.from[1]} from this source` : ""}</small>${shadow ? `<br><small class="rk-pur">Purified → ${ivOf(pi)}: #${x.pur}</small>` : ""}</span>
       <i class="rk-dot ${dotClass(x.r)}"></i></div>`).join("")}
+    ${shadow ? `<p class="rk-legend">Shadow ranks the same as normal. It hits 20% harder and takes 20% more damage. Purifying adds 2 to each IV.</p>` : ""}
     ${same ? `<p class="rk-legend">Stays under 1500 CP even at level ${cap}, so all three leagues rank it the same.</p>` : ""}
     <div class="rk-acts"><button type="button" class="rk-btn${added.has(sig) ? " on" : ""}" data-act="add" data-k="${esc(key)}">${added.has(sig) ? "✓ In compare list" : "+ Compare"}</button></div>
   </details>`;
@@ -198,12 +203,12 @@ function renderList() {
       `<button type="button" data-act="sort" data-l="${li}" aria-pressed="${li === sortLeague}">${L.name}</button>`).join("")}</div>`
     + [...groups].map(([k, rows]) => {
       rows.sort((p, q) => p.r[sortLeague] - q.r[sortLeague]);
-      const text = [`${dex.m[k][0]} IVs (Great / Ultra / Master rank)`, ...rows.slice(0, 8).map(e => `${e.a}/${e.d}/${e.s} · #${e.r[0]} / #${e.r[1]} / #${e.r[2]}`),
+      const text = [`${dex.m[k][0]} IVs (Great / Ultra / Master rank)`, ...rows.slice(0, 8).map(e => `${e.a}/${e.d}/${e.s}${e.sh ? " shadow" : ""} · #${e.r[0]} / #${e.r[1]} / #${e.r[2]}`),
         `👉 ${location.origin}${location.pathname}`].join("\n");
       return `<div class="rk-grp"><div class="rk-gh">${pic(k)}<b>${esc(dex.m[k][0])}</b> <span>${rows.length} checked</span>
         <a class="rk-btn" href="https://wa.me/?text=${encodeURIComponent(text)}" target="_blank" rel="noopener">Share</a></div>
         <table class="rk-tb"><tr><th>IVs</th>${LEAGUES.map((L, li) => `<th${li === sortLeague ? ' class="on"' : ""}>${L.name}</th>`).join("")}<th></th><th></th></tr>
-        ${rows.map(e => `<tr><td>${e.a}/${e.d}/${e.s}</td>${e.r.map((r, li) => `<td${li === sortLeague ? ' class="on"' : ""}>#${r}</td>`).join("")}
+        ${rows.map(e => `<tr><td>${e.a}/${e.d}/${e.s}${e.sh ? ` <span class="rk-shtag">S</span>` : ""}</td>${e.r.map((r, li) => `<td${li === sortLeague ? ' class="on"' : ""}>#${r}</td>`).join("")}
           <td><i class="rk-dot ${dotClass(e.r[sortLeague])}"></i></td><td><button type="button" class="rk-x" data-act="rm" data-i="${e.idx}" aria-label="Remove">✕</button></td></tr>`).join("")}</table></div>`;
     }).join("")
     + `<button type="button" class="rk-link" data-act="clear">Clear list</button><p class="rk-legend">Saved on this phone only.</p>`;
@@ -376,6 +381,7 @@ function bind() {
       store.set("pogo.rank.settings", settings);
       renderSettingsSummary(); renderOut(); renderSearch();
     } else if (t.id === "rk-target") { target = t.value; renderSearch(); }
+    else if (t.id === "rk-sh") { shadow = t.checked; renderOut(); }
   });
   view.addEventListener("toggle", e => { const k = e.target.dataset && e.target.dataset.k; if (k && e.target.classList.contains("rk-mon")) openState[k] = e.target.open; }, true);
   view.addEventListener("click", e => {
@@ -390,9 +396,9 @@ function bind() {
     else if (act === "shot") { view.querySelector("#rk-file").click(); warmUp(); }
     else if (act === "alt") { const [p, r, t] = b.dataset.v.split("/").map(Number); lastScan = { ...lastScan, a: p, d: r, s: t }; setIVs(p, r, t); checkScan(); }
     else if (act === "add" && validIV()) {
-      const entry = { k: b.dataset.k, a: +iv.a, d: +iv.d, s: +iv.s, cap: +settings.cap };
-      const sig = `${entry.k}|${entry.a}|${entry.d}|${entry.s}|${entry.cap}`;
-      if (!list.some(x => `${x.k}|${x.a}|${x.d}|${x.s}|${x.cap}` === sig)) {
+      const entry = { k: b.dataset.k, a: +iv.a, d: +iv.d, s: +iv.s, cap: +settings.cap, ...(shadow ? { sh: 1 } : {}) };
+      const sigOf = x => `${x.k}|${x.a}|${x.d}|${x.s}|${x.cap}|${x.sh ? 1 : 0}`, sig = sigOf(entry);
+      if (!list.some(x => sigOf(x) === sig)) {
         list.unshift(entry); list = list.slice(0, MAX_LIST);
         store.set("pogo.rank.list", list);
       }
