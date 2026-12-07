@@ -300,7 +300,6 @@ def fetch_dex_images(dex):
 def write_pokedex(stats):
     """site/pokedex.json for the Rank tab: base stats, evolutions and CP multipliers (levels 1-51)."""
     try:
-        released = {int(k) for k in get_json(PA.format("released_pokemon"))}
         evolutions = get_json(PA.format("pokemon_evolutions"))
         raw = {float(x["level"]): x["multiplier"] for x in get_json(PA.format("cp_multiplier"))}
     except Exception as e:
@@ -311,9 +310,10 @@ def write_pokedex(stats):
         lv = 1 + i / 2
         cpm.append(round(raw[lv], 8) if lv in raw else round(cpm[-1] + 0.0025, 8))
     by_id = {}
+    # Every Pokémon with stats, not only pogoapi's "released" list: that list lags behind the game
+    # (Pyukumuku was missing in Dec 2026). Listing one that isn't out yet does no harm.
     for r in stats:
-        if r["pokemon_id"] in released:
-            by_id.setdefault(r["pokemon_id"], []).append(r)
+        by_id.setdefault(r["pokemon_id"], []).append(r)
     dex = {}
     for pid in sorted(by_id):                 # Normal form first; other forms only if their stats differ (skips costumes)
         seen = set()
