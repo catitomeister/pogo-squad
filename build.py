@@ -297,6 +297,21 @@ def fetch_dex_images(dex):
     print(f"dex icons: {c['have']} kept, {c['new']} downloaded, {c['missing']} without a picture")
 
 
+def asset(name):
+    """'rank.js' -> 'rank.js?v=<hash of its content>', so phones load a changed file at once instead of a cached
+    copy (GitHub Pages lets browsers keep files for 10 minutes, and a reload doesn't always refresh modules).
+    rank.js imports scan.js itself, so that import line gets scan.js's version written into it first."""
+    site = ROOT / "site"
+    if name == "rank.js":
+        rank = site / "rank.js"
+        text = rank.read_text(encoding="utf-8")
+        scan_v = hashlib.sha1((site / "scan.js").read_bytes()).hexdigest()[:8]
+        new = re.sub(r'from "\./scan\.js(\?v=\w+)?"', f'from "./scan.js?v={scan_v}"', text)
+        if new != text:
+            rank.write_text(new, encoding="utf-8", newline="")
+    return f"{name}?v={hashlib.sha1((site / name).read_bytes()).hexdigest()[:8]}"
+
+
 def write_pokedex(stats):
     """site/pokedex.json for the Rank tab: base stats, evolutions and CP multipliers (levels 1-51)."""
     try:
@@ -731,8 +746,8 @@ def main():
                  '<meta property="og:image:width" content="192"><meta property="og:image:height" content="192">'
                  '<meta name="twitter:card" content="summary">'
                  '<style>body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>'
-                 '<link rel="stylesheet" href="social.css"><link rel="stylesheet" href="rank.css"><link rel="stylesheet" href="regional.css"></head><body>'
-                 + page + '<script type="module" src="social.js"></script><script type="module" src="rank.js"></script><script type="module" src="regional.js"></script></body></html>')
+                 f'<link rel="stylesheet" href="{asset("social.css")}"><link rel="stylesheet" href="{asset("rank.css")}"><link rel="stylesheet" href="{asset("regional.css")}"></head><body>'
+                 + page + f'<script type="module" src="{asset("social.js")}"></script><script type="module" src="{asset("rank.js")}"></script><script type="module" src="{asset("regional.js")}"></script></body></html>')
         (ROOT / "site" / "index.html").write_text(index, encoding="utf-8")
         (ROOT / "site" / "pogo.ics").write_bytes(ics_text(out_events).encode("utf-8"))
         print(f"Wrote site/index.html + {out.name} ({out.stat().st_size // 1024} KB) + {len(used)} images: {len(out_events)} events, {len(bosses)} bosses")

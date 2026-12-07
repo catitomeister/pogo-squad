@@ -2,7 +2,7 @@
 // Everything is calculated in the browser from base stats (pokedex.json); nothing is sent anywhere.
 const section = document.getElementById("view-rank");   // the Tools tab
 const view = document.getElementById("tool-rank");        // the Rank checker pane inside it
-import { loadImage, readBars, readText, textToolLoaded, warmUp } from "./scan.js";
+import { loadImage, readBars, readText, textToolLoaded, warmUp } from "./scan.js?v=2e18e613";
 
 const LEAGUES = [{ name: "Great", cap: 1500 }, { name: "Ultra", cap: 2500 }, { name: "Master", cap: 99999 }];
 // minimum IV per stat depending on where the Pokémon came from
