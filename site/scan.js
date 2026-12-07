@@ -194,3 +194,20 @@ export async function readText(canvas, barsTop) {
   const cp = await readCP(w, canvas);
   return { lines, cp, hp };
 }
+
+// ---------- Shadow: purple flames around the Pokémon, above the white card.
+// Share of strongly purple pixels in that band: shadows measured 0.8-11%, normal Pokémon 0% (Dec 2026 tests).
+export function isShadow(canvas) {
+  const W = 200, H = Math.round(canvas.height * W / canvas.width);
+  const c = document.createElement("canvas"); c.width = W; c.height = H;
+  const g = c.getContext("2d", { willReadFrequently: true });
+  g.drawImage(canvas, 0, 0, W, H);
+  const y0 = Math.round(H * 0.06), y1 = Math.round(H * 0.38);
+  const px = g.getImageData(0, y0, W, y1 - y0).data;
+  let n = 0;
+  for (let i = 0; i < px.length; i += 4) {
+    const r = px[i], gg = px[i + 1], b = px[i + 2];
+    if (b > 140 && r > 90 && r - gg > 35 && b - r > 30 && b - gg > 90) n++;
+  }
+  return n / (px.length / 4) > 0.005;
+}

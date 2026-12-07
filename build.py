@@ -305,11 +305,16 @@ def asset(name):
     if name == "rank.js":
         rank = site / "rank.js"
         text = rank.read_text(encoding="utf-8")
-        scan_v = hashlib.sha1((site / "scan.js").read_bytes()).hexdigest()[:8]
+        scan_v = _hash(site / "scan.js")
         new = re.sub(r'from "\./scan\.js(\?v=\w+)?"', f'from "./scan.js?v={scan_v}"', text)
         if new != text:
             rank.write_text(new, encoding="utf-8", newline="")
-    return f"{name}?v={hashlib.sha1((site / name).read_bytes()).hexdigest()[:8]}"
+    return f"{name}?v={_hash(site / name)}"
+
+
+def _hash(path):
+    # line endings ignored, so a Windows checkout and the GitHub runner give the same version
+    return hashlib.sha1(path.read_bytes().replace(b"\r\n", b"\n")).hexdigest()[:8]
 
 
 def write_pokedex(stats):

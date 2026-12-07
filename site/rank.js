@@ -2,7 +2,7 @@
 // Everything is calculated in the browser from base stats (pokedex.json); nothing is sent anywhere.
 const section = document.getElementById("view-rank");   // the Tools tab
 const view = document.getElementById("tool-rank");        // the Rank checker pane inside it
-import { loadImage, readBars, readText, textToolLoaded, warmUp } from "./scan.js?v=187fcc3c";
+import { loadImage, readBars, readText, textToolLoaded, warmUp, isShadow } from "./scan.js?v=c24a5f94";
 
 const LEAGUES = [{ name: "Great", cap: 1500 }, { name: "Ultra", cap: 2500 }, { name: "Master", cap: 99999 }];
 // minimum IV per stat depending on where the Pokémon came from
@@ -289,6 +289,8 @@ function setIVs(a, d, s) {
   });
   renderOut();
 }
+function setShadow(on) { shadow = on; view.querySelector("#rk-sh").checked = on; }
+const shNote = () => (lastScan && lastScan.sh ? ` <span class="rk-shtag">Shadow</span> detected, untick if wrong.` : "");
 function scanMsg(html) { view.querySelector("#rk-scan").innerHTML = html; }
 let scanRun = 0, lastScan = null;
 async function scan(file) {
@@ -299,16 +301,19 @@ async function scan(file) {
   if (run !== scanRun) return;
   if (!bars) { scanMsg(`<p class="rk-warn">Couldn't find the IV bars. Use the appraisal screen with all 3 bars showing.</p>`); return; }
   const [a, d, s] = bars.iv;
+  let sh = false;
+  try { sh = isShadow(canvas); } catch {}
+  setShadow(sh);
   setIVs(a, d, s);
   scanMsg(`<p class="rk-legend">IVs ${a}/${d}/${s}. Reading the name${textToolLoaded() ? "" : " (the first time takes a few seconds)"}…</p>`);
   let text = null;
   try { text = await readText(canvas, bars.top); } catch {}
   if (run !== scanRun) return;
-  lastScan = { a, d, s, cp: text && text.cp, hp: text && text.hp, keys: text ? nameKeys(text.lines) : null };
+  lastScan = { sh, a, d, s, cp: text && text.cp, hp: text && text.hp, keys: text ? nameKeys(text.lines) : null };
   const { keys, cp, hp } = lastScan;
   const q = view.querySelector("#rk-q");
   if (!keys) {
-    scanMsg(`<p class="rk-warn">IVs ${a}/${d}/${s}. Couldn't read the name${text ? "" : " (no connection?)"}, so check the Pokémon above or type it.</p>`);
+    scanMsg(`<p class="rk-warn">IVs ${a}/${d}/${s}. Couldn't read the name${text ? "" : " (no connection?)"}, so check the Pokémon above or type it.${shNote()}</p>`);
     q.classList.remove("rk-new");
     return;
   }
@@ -319,7 +324,7 @@ async function scan(file) {
     renderOut(); renderSearch();
     view.querySelector("#rk-sugg").innerHTML = `<div class="rk-lab">Which ${esc(q.value)}?</div>` + keys.map(k =>
       `<button type="button" class="rk-pick" data-act="pick" data-k="${esc(k)}">${pic(k)}<em>${esc(dex.m[k][0])}</em><span>#${parseInt(k)}</span></button>`).join("");
-    scanMsg(`<p class="rk-legend">IVs ${a}/${d}/${s}. Pick the form below.</p>`);
+    scanMsg(`<p class="rk-legend">IVs ${a}/${d}/${s}. Pick the form below.${shNote()}</p>`);
     return;
   }
   setSel(pick, false);
@@ -327,17 +332,31 @@ async function scan(file) {
   checkScan();
 }
 // after the Pokémon is known: do the CP and HP on the screenshot agree with the IVs?
+// Shadow flames can hide the first CP digit (636 read as 36). If the HP fits and exactly one CP at that HP
+// ends with the digits read, use it.
+function shadowCP(key, a, d, s, cp, hp) {
+  const [, ba, bd, bs] = dex.m[key], hits = new Set();
+  for (const m of cpm) {
+    const c = Math.max(10, Math.floor((ba + a) * Math.sqrt(bd + d) * Math.sqrt(bs + s) * m * m / 10));
+    if (Math.max(10, Math.floor((bs + s) * m)) === hp && c > cp && String(c).endsWith(String(cp))) hits.add(c);
+  }
+  return hits.size === 1 ? [...hits][0] : null;
+}
 function checkScan() {
   if (!lastScan || !sel) return;
+  if (lastScan.sh && lastScan.cp && lastScan.hp && !fits(sel, lastScan.a, lastScan.d, lastScan.s, lastScan.cp, lastScan.hp)) {
+    const c = shadowCP(sel, lastScan.a, lastScan.d, lastScan.s, lastScan.cp, lastScan.hp);
+    if (c) lastScan = { ...lastScan, cp: c };
+  }
   const { a, d, s, cp, hp } = lastScan, name = esc(dex.m[sel][0]);
-  if (!cp || !hp) { scanMsg(`<p class="rk-ok">✓ ${name} ${a}/${d}/${s}. Tap a box to fix.</p>`); return; }
-  if (fits(sel, a, d, s, cp, hp)) { scanMsg(`<p class="rk-ok">✓ ${name} ${a}/${d}/${s}, matches CP ${cp} and HP ${hp}.</p>`); return; }
+  if (!cp || !hp) { scanMsg(`<p class="rk-ok">✓ ${name} ${a}/${d}/${s}. Tap a box to fix.${shNote()}</p>`); return; }
+  if (fits(sel, a, d, s, cp, hp)) { scanMsg(`<p class="rk-ok">✓ ${name} ${a}/${d}/${s}, matches CP ${cp} and HP ${hp}.${shNote()}</p>`); return; }
   const alt = [];
   for (const x of [-1, 0, 1]) for (const y of [-1, 0, 1]) for (const z of [-1, 0, 1]) {
     const [p, r, t] = [a + x, d + y, s + z];
     if ([p, r, t].every(v => v >= 0 && v <= 15) && (x || y || z) && fits(sel, p, r, t, cp, hp)) alt.push([p, r, t]);
   }
-  scanMsg(`<p class="rk-warn">CP ${cp} and HP ${hp} on the screenshot don't fit ${a}/${d}/${s}. Check the IVs${alt.length ? " or use:" : "."}</p>`
+  scanMsg(`<p class="rk-warn">CP ${cp} and HP ${hp} on the screenshot don't fit ${a}/${d}/${s}. Check the IVs${alt.length ? " or use:" : "."}${shNote()}</p>`
     + (alt.length ? `<div class="rk-acts">${alt.slice(0, 3).map(v => `<button type="button" class="rk-btn" data-act="alt" data-v="${v.join("/")}">${v.join("/")}</button>`).join("")}</div>` : ""));
 }
 async function copy(text, btn) {
