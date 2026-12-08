@@ -208,11 +208,19 @@ def hub_counters(name, pid, keep=6, slug=None, page="counters"):
         with urlopen(req, timeout=45) as r:
             t = r.read().decode("utf-8", "replace")
         # Rows look like <tr><td class=..>1.</td><td ..><a title="Name stats, best moves ..">..</a></td><td>fast move</td>..
-        for _, row in re.findall(r"<tr[^>]*>\s*<td[^>]*>\s*(\d+)\.\s*</td>(.*?)</tr>", t, re.S):
+        # Dec 2026: Hub added a "tier" cell before the rank on some rows and moved move names into
+        # <td data-column-id="qm_name"/"cm_name"> chips, so the rank and moves are found by column id too.
+        for row in re.findall(r"<tr[^>]*>(.*?)</tr>", t, re.S):
+            if not re.search(r'<td[^>]*>\s*\d+\.\s*</td>', row):
+                continue
             nm = (re.search(r'data-pokemon-chip-name="true">([^<]+)</span>', row) or re.search(r'title="([^"]*?) stats, best moves', row))
             if not nm or len(nm.group(1)) > 40 or "<" in nm.group(1):
                 continue
-            moves = re.findall(r'title="Opens (.*?) page with details', row)
+            moves = re.findall(r'title="Opens (.*?) page with details', row) or [
+                re.sub(r"\s*\(\d+(\.\d+)?s\)$", "", re.sub(r"<[^>]+>", "", m.group(1)).strip())   # "Charm (1.5s)" -> "Charm"
+                for c in ("qm_name", "cm_name")
+                for m in [re.search(rf'<td data-column-id="{c}">(.*?)</td>', row, re.S)] if m]
+            moves = [x for x in moves if x]
             if not nm or len(moves) < 2:
                 continue
             new = re.search(r'url=(%2Fimages%2Fpokemon%2F[^%&"]+\.webp)', row)      # current markup
