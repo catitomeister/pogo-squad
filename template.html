@@ -261,11 +261,13 @@ const KIND = {
   "community-day":"Community Day", "pokemon-spotlight-hour":"Spotlight Hour", "raid-hour":"Raid Hour",
   "raid-day":"Raid Day", "max-battles":"Max Battle Day", "max-mondays":"Max Monday", "event":"Event",
   "go-battle-league":"GO Battle League", "go-pass":"GO Pass", "season":"Season", "wild-area":"Wild Area",
-  "pokemon-go-tour":"GO Tour", "research":"Research", "twitch-drops":"Twitch Drops", "raid-battles":"Raid rotation"
+  "pokemon-go-tour":"GO Tour", "research":"Research", "twitch-drops":"Twitch Drops", "raid-battles":"Raid rotation", "regional":"Regional event"
 };
 const REGION_TZ = {
   "Sendai • Tohoku": "Asia/Tokyo", "Mexico City": "America/Mexico_City", "Kaohsiung": "Asia/Taipei",
   "Los Angeles": "America/Los_Angeles", "India": "Asia/Kolkata", "Indonesia": "Asia/Jakarta",
+  "Jakarta": "Asia/Jakarta", "Hong Kong": "Asia/Hong_Kong", "Taiwan": "Asia/Taipei", "Bangkok": "Asia/Bangkok",
+  "Thailand": "Asia/Bangkok", "Manila": "Asia/Manila", "Chicago": "America/Chicago",
 };
 const BACKGROUND_KINDS = ["season", "go-pass", "research", "go-battle-league", "twitch-drops"];
 const BATTLE_KINDS = ["raid-hour", "raid-day", "raid-battles", "max-battles", "max-mondays"];
@@ -405,6 +407,19 @@ function eventHint(e) {
     : e.mons && e.mons.length ? e.mons.slice(0, 2).map(m => m.name).join(", ")
     : keyBonus ? shortBonus(keyBonus.replace(/\*$/, "")) : "";
 }
+// Region-only events get their own section, with the area first in the title
+const shortRegion = r => { const p = r.split(/,\s*|\s+and\s+/); return r === "Location-specific" ? "Local" : p.length > 3 ? `${p[0]} +${p.length - 1} areas` : r; };
+function regionRowHtml(e, now) {
+  const tz = REGION_TZ[e.region], s = dt(e.start), last = new Date(dt(e.end) - 1);
+  const range = fmtMD(s, tz) === fmtMD(last, tz) ? fmtMD(s, tz) : `${fmtMD(s, tz)} – ${fmtMD(last, tz)}`;
+  return `<details class="run bigrow${e.image ? " has-img" : ""}"><summary${e.image ? ` style="--bgimg:url('${esc(e.image)}')"` : ""}>
+      <span class="rtxt"><b class="rname">${esc(shortRegion(e.region))}｜${esc(e.name)}</b>
+      <span class="rmeta">${range}${e.inPerson ? " · in person" : ""}</span></span>
+      <span class="rchev" aria-hidden="true">▾</span></summary>${cardHtml(e, "week", now)}</details>`;
+}
+const regionListHtml = (list, now) => list.length ? `<div class="runlist"><div class="runhead">Regional events</div>${
+  list.sort((a, b) => dt(a.start) - dt(b.start)).map(e => regionRowHtml(e, now)).join("")}</div>` : "";
+
 function runningRowHtml(e, now) {
   const en = dt(e.end);
   const hint = eventHint(e);
@@ -419,7 +434,7 @@ function renderWeek() {
   const ws = weekStart, we = addDays(ws, 7);
   const days = [...Array(7)].map((_, i) => addDays(ws, i));
   const inWeek = EVENTS.filter(e => overlaps(e, ws, we));
-  const visible = inWeek.filter(e => !BACKGROUND_KINDS.includes(e.type));
+  const visible = inWeek.filter(e => !BACKGROUND_KINDS.includes(e.type) && !e.region);
   const raids = visible.filter(e => e.type === "raid-battles");
   const normal = visible.filter(e => e.type !== "raid-battles");
   const multi = normal.filter(isMulti).sort((a, b) => dt(a.end) - dt(b.end));
@@ -467,6 +482,7 @@ function renderWeek() {
   }
 
   html += raidSectionHtml(ws, we, now);
+  html += regionListHtml(inWeek.filter(e => e.region && dt(e.end) > now), now);
 
   const bg = inWeek.filter(e => BACKGROUND_KINDS.includes(e.type));
   if (bg.length) {
@@ -618,7 +634,7 @@ function bigRowHtml(e, now) {
 }
 function renderBig() {
   const now = new Date();
-  const list = EVENTS.filter(e => isBig(e) && dt(e.end) > now && dt(e.start) >= startOfDay(now))
+  const list = EVENTS.filter(e => !e.region && isBig(e) && dt(e.end) > now && dt(e.start) >= startOfDay(now))
     .sort((a, b) => dt(a.start) - dt(b.start));
   const months = new Map();
   for (const e of list) {
@@ -631,6 +647,7 @@ function renderBig() {
     html += `<div class="tierlabel">${esc(m)}</div><div class="runlist">${evs.map(e => bigRowHtml(e, now)).join("")}</div>`;
   }
   if (!list.length) html += `<p class="quiet">No big events announced yet.</p>`;
+  html += regionListHtml(EVENTS.filter(e => e.region && dt(e.end) > now), now);
   document.getElementById("view-big").innerHTML = html;
   window.dispatchEvent(new Event("pogo:render"));
 }

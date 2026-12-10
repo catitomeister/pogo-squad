@@ -76,6 +76,52 @@ def safe_link(u):
     return u if isinstance(u, str) and u.startswith("https://") else "#"
 
 
+GAMEINFO = "https://pokemon.gameinfo.io"
+
+
+def gameinfo_regional(known):
+    """Region-only events (LeekDuck leaves most of them out), from GameInfo's event list, which labels each
+    one with its area. `known` = events we already have, so the same event isn't listed twice."""
+    def fetch(url):
+        req = urllib.request.Request(url, headers={"User-Agent": "pogo-squad-build"})
+        with urlopen(req, timeout=45) as r:
+            return r.read().decode("utf-8", "replace")
+    def when(attrs, key):
+        m = re.search(key + r'="([^"]+)"', attrs)
+        return m.group(1).replace("+00:00", "Z") if m else None
+    today = datetime.now().strftime("%Y-%m-%d")
+    out = {}
+    try:
+        page = fetch(GAMEINFO + "/en/events")
+        for href, title, attrs, body in re.findall(
+                r'<a href="(/en/events/[^"]+)" title="([^"]*)" data-section="(?:current|upcoming)"([^>]*)>(.*?)</a>', page, re.S):
+            area = re.search(r'<span title="([^"]*)"', body)
+            start, end = when(attrs, "data-start"), when(attrs, "data-finish")
+            if not area or not start or not end or end[:10] < today or href in out:
+                continue
+            area = html.unescape(area.group(1))
+            in_person = area.startswith("In person")
+            region = re.sub(r"^In person\s*\W\s*| only$", "", area).strip()
+            name = html.unescape(title)
+            if any(k.get("region") and k["region"] in region and "Ultra Night" not in name
+                   and abs((datetime.fromisoformat(k["start"][:10]) - datetime.fromisoformat(start[:10])).days) <= 1
+                   for k in known):
+                continue
+            image = None
+            try:
+                og = re.search(r'<meta property="og:image"\s+content="([^"]+)"', fetch(GAMEINFO + href))
+                image = banner(og.group(1)) if og else None
+            except Exception as e:
+                print("  regional image failed:", href, e)
+            out[href] = {"id": "gi-" + href.rsplit("/", 1)[-1], "name": name, "type": "regional",
+                         "heading": "Regional event", "link": GAMEINFO + href, "start": start, "end": end,
+                         "image": image, "mons": [], "bonuses": [], "newShiny": [], "evolve": None,
+                         "region": region, "inPerson": in_person, "remote": []}
+    except Exception as e:
+        print("  regional events failed:", e)
+    return list(out.values())
+
+
 def get_json(url):
     req = urllib.request.Request(url, headers={"User-Agent": "pogo-squad-build"})
     with urlopen(req, timeout=45) as r:
@@ -720,6 +766,16 @@ def main():
             "mons": mons, "bonuses": bonuses, "newShiny": extras["newShiny"], "evolve": extras["evolve"],
             "region": region_label(extras.get("region"), e["name"]), "remote": extras.get("remote", []),
         })
+
+    regional = gameinfo_regional(out_events)
+    if not regional:   # source down or changed: keep the ones from the last build
+        try:
+            old = json.loads((ROOT / "site" / "data.json").read_text(encoding="utf-8"))["events"]
+            regional = [e for e in old if e["type"] == "regional" and e["end"][:10] >= datetime.now().strftime("%Y-%m-%d")]
+        except Exception:
+            pass
+    print(f"regional events: {len(regional)}")
+    out_events += regional
 
     data = {
         "built": datetime.now(timezone.utc).isoformat(timespec="minutes"),
