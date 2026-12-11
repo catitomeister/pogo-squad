@@ -366,7 +366,7 @@ function cardHtml(e, mode, now) {
     return `<article class="ev compact">
       <a class="thumb" href="${esc(e.link)}" target="_blank" rel="noopener" aria-label="Open event page">${e.image ? `<img src="${e.image}" alt="" loading="lazy">` : ""}</a>
       <div class="evbody">
-        <div class="evtop"><span class="when">${REGION_TZ[e.region] ? `${fmtMD(s, REGION_TZ[e.region])} – ${fmtMD(new Date(en - 1), REGION_TZ[e.region])}` : when}</span></div>
+        <div class="evtop"><span class="when">${e.end.endsWith("Z") && REGION_TZ[e.region] ? `${fmtMD(s, REGION_TZ[e.region])} – ${fmtMD(new Date(en - 1), REGION_TZ[e.region])}` : when}</span></div>
         <div class="name"><a href="${esc(e.link)}" target="_blank" rel="noopener">${esc(e.name)}</a></div>
         <div class="region">📍 ${e.region === "Location-specific" ? "Location-specific event" : "Only in " + esc(e.region)}</div>
       </div>
@@ -410,15 +410,24 @@ function eventHint(e) {
 // Region-only events get their own section, with the area first in the title
 const shortRegion = r => { const p = r.split(/,\s*|\s+and\s+/); return r === "Location-specific" ? "Local" : p.length > 3 ? `${p[0]} +${p.length - 1} areas` : r; };
 function regionRowHtml(e, now) {
-  const tz = REGION_TZ[e.region], s = dt(e.start), last = new Date(dt(e.end) - 1);
+  // times without "Z" are already the region's own clock: converting them again would shift the date
+  const tz = e.end.endsWith("Z") ? REGION_TZ[e.region] : undefined, s = dt(e.start), last = new Date(dt(e.end) - 1);
   const range = fmtMD(s, tz) === fmtMD(last, tz) ? fmtMD(s, tz) : `${fmtMD(s, tz)} – ${fmtMD(last, tz)}`;
   return `<details class="run bigrow${e.image ? " has-img" : ""}"><summary${e.image ? ` style="--bgimg:url('${esc(e.image)}')"` : ""}>
       <span class="rtxt"><b class="rname">${esc(shortRegion(e.region))}｜${esc(e.name)}</b>
       <span class="rmeta">${range}${e.inPerson ? " · in person" : ""}</span></span>
       <span class="rchev" aria-hidden="true">▾</span></summary>${cardHtml(e, "week", now)}</details>`;
 }
-const regionListHtml = (list, now) => list.length ? `<div class="runlist"><div class="runhead">Regional events</div>${
-  list.sort((a, b) => dt(a.start) - dt(b.start)).map(e => regionRowHtml(e, now)).join("")}</div>` : "";
+// when a region event really ends: its local clock time, converted from that region's time zone
+function regionEnd(e) {
+  const tz = REGION_TZ[e.region];
+  if (e.end.endsWith("Z") || !tz) return dt(e.end);
+  const u = new Date(e.end.slice(0, 19) + "Z");
+  const shift = new Date(u.toLocaleString("en-US", { timeZone: tz })) - new Date(u.toLocaleString("en-US", { timeZone: "UTC" }));
+  return new Date(u - shift);
+}
+const regionListHtml = (all, now) => { const list = all.filter(e => regionEnd(e) > now); return list.length ? `<div class="runlist"><div class="runhead">Regional events</div>${
+  list.sort((a, b) => dt(a.start) - dt(b.start)).map(e => regionRowHtml(e, now)).join("")}</div>` : ""; };
 
 function runningRowHtml(e, now) {
   const en = dt(e.end);
