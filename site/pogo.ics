@@ -6,31 +6,8 @@ X-WR-CALNAME:POGO Squad
 REFRESH-INTERVAL;VALUE=DURATION:PT12H
 X-PUBLISHED-TTL:PT12H
 BEGIN:VEVENT
-UID:pokemon-champions-celebration-event-2026@pogo-squad
-DTSTAMP:20261215T043840Z
-DTSTART:20261208T100000
-DTEND:20261214T200000
-SUMMARY:Pokémon Champions Celebration Event 2026
-LOCATION:The Shoppes at Chino Hills\, 13920 City Center Dr\, Chino Hills\, 
- CA 91709
-DESCRIPTION:Increased chance to encounter Kecleon at PokéStops\n7× GO Tra
- nsporter Energy gained per hour to send a Pokémon from Pokémon GO to Pok
- émon HOME\n2× Candy for catching Pokémon*\nhttps://catitomeister.github
- .io/pogo-squad/
-END:VEVENT
-BEGIN:VEVENT
-UID:max-mondays-2026-12-14@pogo-squad
-DTSTAMP:20261215T043840Z
-DTSTART:20261214T060000
-DTEND:20261214T210000
-SUMMARY:Dynamax Eevee during Max Monday
-LOCATION:The Shoppes at Chino Hills\, 13920 City Center Dr\, Chino Hills\, 
- CA 91709
-DESCRIPTION:Eevee (100% 612)\nhttps://catitomeister.github.io/pogo-squad/
-END:VEVENT
-BEGIN:VEVENT
 UID:mega-gengar-in-mega-raids-december-2026@pogo-squad
-DTSTAMP:20261215T043840Z
+DTSTAMP:20261216T033209Z
 DTSTART:20261209T060000
 DTEND:20261215T220000
 SUMMARY:Mega Gengar in Mega Raids
@@ -42,7 +19,7 @@ END:VEVENT
 BEGIN:VEVENT
 UID:pokemon-champions-celebration-5-star-raid-battles-december-2026@pogo-sq
  uad
-DTSTAMP:20261215T043840Z
+DTSTAMP:20261216T033209Z
 DTSTART:20261209T060000
 DTEND:20261215T220000
 SUMMARY:Pokémon Champions Celebration 5-star Raid Battles
@@ -53,7 +30,7 @@ DESCRIPTION:Latias (100% 2006)\, Latios (100% 2178)\, Heatran (100% 2145)\n
 END:VEVENT
 BEGIN:VEVENT
 UID:raidhour20261216@pogo-squad
-DTSTAMP:20261215T043840Z
+DTSTAMP:20261216T033209Z
 DTSTART:20261216T180000
 DTEND:20261216T190000
 SUMMARY:Ho-Oh Raid Hour
@@ -63,7 +40,7 @@ DESCRIPTION:Ho-Oh (100% 2207)\nhttps://catitomeister.github.io/pogo-squad/
 END:VEVENT
 BEGIN:VEVENT
 UID:minior-showers-geminids-2026@pogo-squad
-DTSTAMP:20261215T043840Z
+DTSTAMP:20261216T033209Z
 DTSTART:20261211T170000
 DTEND:20261216T235900
 SUMMARY:Minior Showers: Geminids 2026
@@ -75,7 +52,7 @@ DESCRIPTION:Minior\nIncreased Stardust for catching Minior\nIncreased chanc
 END:VEVENT
 BEGIN:VEVENT
 UID:pokemonspotlighthour2026-12-17@pogo-squad
-DTSTAMP:20261215T043840Z
+DTSTAMP:20261216T033209Z
 DTSTART:20261217T180000
 DTEND:20261217T190000
 SUMMARY:Bergmite Spotlight Hour
@@ -86,7 +63,7 @@ DESCRIPTION:Bergmite (100% 694)\n2× Evolution XP\nhttps://catitomeister.gi
 END:VEVENT
 BEGIN:VEVENT
 UID:clone-special-raid-day-2026@pogo-squad
-DTSTAMP:20261215T043840Z
+DTSTAMP:20261216T033209Z
 DTSTART:20261219T000000
 DTEND:20261219T235900
 SUMMARY:Clone Special Raid Day
@@ -100,7 +77,7 @@ DESCRIPTION:Remote Raid limit increased to 20 from Friday\, December 18\, a
 END:VEVENT
 BEGIN:VEVENT
 UID:choose-your-path-daydream-destinations-2026-12-15@pogo-squad
-DTSTAMP:20261215T043840Z
+DTSTAMP:20261216T033209Z
 DTSTART:20261215T100000
 DTEND:20261221T200000
 SUMMARY:Choose Your Path: Daydream Destinations (December 15\, 2026)
@@ -113,7 +90,7 @@ DESCRIPTION:Explore (Hatch) — 1/2 Egg Hatch Distance\nCatch (Candy) — A
 END:VEVENT
 BEGIN:VEVENT
 UID:max-mondays-2026-12-21@pogo-squad
-DTSTAMP:20261215T043840Z
+DTSTAMP:20261216T033209Z
 DTSTART:20261221T060000
 DTEND:20261221T210000
 SUMMARY:Dynamax Alolan Sandshrew during Max Monday
@@ -124,7 +101,7 @@ DESCRIPTION:Sandshrew (100% 720)\nhttps://catitomeister.github.io/pogo-squa
 END:VEVENT
 BEGIN:VEVENT
 UID:ho-oh-in-5-star-raid-battles-december-2026@pogo-squad
-DTSTAMP:20261215T043840Z
+DTSTAMP:20261216T033209Z
 DTSTART:20261216T060000
 DTEND:20261222T220000
 SUMMARY:Ho-Oh in 5-star Raid Battles
@@ -134,7 +111,7 @@ DESCRIPTION:Ho-Oh (100% 2207)\nhttps://catitomeister.github.io/pogo-squad/
 END:VEVENT
 BEGIN:VEVENT
 UID:mega-skarmory-in-mega-raids-december-2026@pogo-squad
-DTSTAMP:20261215T043840Z
+DTSTAMP:20261216T033209Z
 DTSTART:20261216T060000
 DTEND:20261222T220000
 SUMMARY:Mega Skarmory in Mega Raids
@@ -145,7 +122,7 @@ DESCRIPTION:Mega Skarmory (100% 1204)\nhttps://catitomeister.github.io/pogo
 END:VEVENT
 BEGIN:VEVENT
 UID:raidhour20261223@pogo-squad
-DTSTAMP:20261215T043840Z
+DTSTAMP:20261216T033209Z
 DTSTART:20261223T180000
 DTEND:20261223T190000
 SUMMARY:Lugia Raid Hour
@@ -155,7 +132,7 @@ DESCRIPTION:Lugia (100% 2115)\nhttps://catitomeister.github.io/pogo-squad/
 END:VEVENT
 BEGIN:VEVENT
 UID:pokemonspotlighthour2026-12-24@pogo-squad
-DTSTAMP:20261215T043840Z
+DTSTAMP:20261216T033209Z
 DTSTART:20261224T180000
 DTEND:20261224T190000
 SUMMARY:Delibird Spotlight Hour
@@ -166,7 +143,7 @@ DESCRIPTION:Delibird (100% 625)\n2× Catch XP\nhttps://catitomeister.github
 END:VEVENT
 BEGIN:VEVENT
 UID:chingling-hatch-day-2026@pogo-squad
-DTSTAMP:20261215T043840Z
+DTSTAMP:20261216T033209Z
 DTSTART:20261226T110000
 DTEND:20261226T170000
 SUMMARY:Chingling Hatch Day
@@ -178,7 +155,7 @@ DESCRIPTION:Chingling (100% 574)\n2× Candy from hatching Eggs*\n1/2 Egg Ha
 END:VEVENT
 BEGIN:VEVENT
 UID:winter-holiday-2026@pogo-squad
-DTSTAMP:20261215T043840Z
+DTSTAMP:20261216T033209Z
 DTSTART:20261222T100000
 DTEND:20261228T200000
 SUMMARY:Winter Holiday 2026
@@ -190,7 +167,7 @@ DESCRIPTION:1/2 Egg Hatch Distance when Eggs are placed in an Incubator dur
 END:VEVENT
 BEGIN:VEVENT
 UID:max-mondays-2026-12-28@pogo-squad
-DTSTAMP:20261215T043840Z
+DTSTAMP:20261216T033209Z
 DTSTART:20261228T060000
 DTEND:20261228T210000
 SUMMARY:Dynamax Magikarp during Max Monday
@@ -201,7 +178,7 @@ DESCRIPTION:Magikarp (100% 157)\nhttps://catitomeister.github.io/pogo-squad
 END:VEVENT
 BEGIN:VEVENT
 UID:lugia-in-5-star-raid-battles-december-2026@pogo-squad
-DTSTAMP:20261215T043840Z
+DTSTAMP:20261216T033209Z
 DTSTART:20261223T060000
 DTEND:20261229T220000
 SUMMARY:Lugia in 5-star Raid Battles
@@ -211,7 +188,7 @@ DESCRIPTION:Lugia (100% 2115)\nhttps://catitomeister.github.io/pogo-squad/
 END:VEVENT
 BEGIN:VEVENT
 UID:mega-glalie-in-mega-raids-december-2026@pogo-squad
-DTSTAMP:20261215T043840Z
+DTSTAMP:20261216T033209Z
 DTSTART:20261223T060000
 DTEND:20261229T220000
 SUMMARY:Mega Glalie in Mega Raids
@@ -222,7 +199,7 @@ DESCRIPTION:Mega Glalie (100% 1203)\nhttps://catitomeister.github.io/pogo-s
 END:VEVENT
 BEGIN:VEVENT
 UID:raidhour20261230@pogo-squad
-DTSTAMP:20261215T043840Z
+DTSTAMP:20261216T033209Z
 DTSTART:20261230T180000
 DTEND:20261230T190000
 SUMMARY:Tornadus (Therian Forme)\, Thundurus (Therian Forme)\, and Landorus
@@ -235,7 +212,7 @@ DESCRIPTION:Tornadus (Therian) (100% 1837)\, Thundurus (Therian) (100% 2091
 END:VEVENT
 BEGIN:VEVENT
 UID:pokemonspotlighthour2026-12-31@pogo-squad
-DTSTAMP:20261215T043840Z
+DTSTAMP:20261216T033209Z
 DTSTART:20261231T180000
 DTEND:20261231T190000
 SUMMARY:Plusle and Minun Spotlight Hour
@@ -246,7 +223,7 @@ DESCRIPTION:Plusle (100% 1016)\, Minun (100% 968)\n2× Catch Candy\nhttps:/
 END:VEVENT
 BEGIN:VEVENT
 UID:duolingo-timed-research-2026@pogo-squad
-DTSTAMP:20261215T043840Z
+DTSTAMP:20261216T033209Z
 DTSTART:20261117T100000
 DTEND:20261231T235900
 SUMMARY:Pokémon GO and Duolingo Timed Research
@@ -256,7 +233,7 @@ DESCRIPTION:https://catitomeister.github.io/pogo-squad/
 END:VEVENT
 BEGIN:VEVENT
 UID:january-communitydayclassic2027@pogo-squad
-DTSTAMP:20261215T043840Z
+DTSTAMP:20261216T033209Z
 DTSTART:20270102T140000
 DTEND:20270102T170000
 SUMMARY:Treecko Community Day Classic
@@ -269,7 +246,7 @@ DESCRIPTION:Treecko (100% 601)\nEvolve Grovyle (Treecko’s Evolution) duri
 END:VEVENT
 BEGIN:VEVENT
 UID:new-years-2027@pogo-squad
-DTSTAMP:20261215T043840Z
+DTSTAMP:20261216T033209Z
 DTSTART:20261229T100000
 DTEND:20270104T200000
 SUMMARY:New Year's 2027
@@ -280,8 +257,19 @@ DESCRIPTION:Increased chance to encounter Shiny Abra\nShiny Aipom\nand Shin
  thub.io/pogo-squad/
 END:VEVENT
 BEGIN:VEVENT
+UID:max-mondays-2027-01-04@pogo-squad
+DTSTAMP:20261216T033209Z
+DTSTART:20270104T060000
+DTEND:20270104T210000
+SUMMARY:Dynamax Roggenrola during Max Monday
+LOCATION:The Shoppes at Chino Hills\, 13920 City Center Dr\, Chino Hills\, 
+ CA 91709
+DESCRIPTION:Roggenrola (100% 688)\nhttps://catitomeister.github.io/pogo-squ
+ ad/
+END:VEVENT
+BEGIN:VEVENT
 UID:shadow-dialga-in-shadow-raids-december-2026@pogo-squad
-DTSTAMP:20261215T043840Z
+DTSTAMP:20261216T033209Z
 DTSTART:20261202T060000
 DTEND:20270105T220000
 SUMMARY:Shadow Dialga in Shadow Raids
@@ -291,7 +279,7 @@ DESCRIPTION:Dialga (100% 2307)\nhttps://catitomeister.github.io/pogo-squad/
 END:VEVENT
 BEGIN:VEVENT
 UID:mega-falinks-in-mega-raids-december-2026@pogo-squad
-DTSTAMP:20261215T043840Z
+DTSTAMP:20261216T033209Z
 DTSTART:20261230T060000
 DTEND:20270105T220000
 SUMMARY:Mega Falinks in Mega Raids
@@ -303,7 +291,7 @@ END:VEVENT
 BEGIN:VEVENT
 UID:tornadus-thundurus-landorus-therian-formes-in-5-star-raid-battles-decem
  ber-2026@pogo-squad
-DTSTAMP:20261215T043840Z
+DTSTAMP:20261216T033209Z
 DTSTART:20261230T060000
 DTEND:20270105T220000
 SUMMARY:Tornadus\, Thundurus\, and Landorus (Therian Formes) in 5-star Raid
@@ -315,8 +303,29 @@ DESCRIPTION:Tornadus (Therian) (100% 1837)\, Thundurus (Therian) (100% 2091
  quad/
 END:VEVENT
 BEGIN:VEVENT
+UID:raidhour20270106@pogo-squad
+DTSTAMP:20261216T033209Z
+DTSTART:20270106T180000
+DTEND:20270106T190000
+SUMMARY:Mega Latios Raid Hour
+LOCATION:The Shoppes at Chino Hills\, 13920 City Center Dr\, Chino Hills\, 
+ CA 91709
+DESCRIPTION:Latios (100% 2178)\nhttps://catitomeister.github.io/pogo-squad/
+END:VEVENT
+BEGIN:VEVENT
+UID:pokemonspotlighthour2027-01-07@pogo-squad
+DTSTAMP:20261216T033209Z
+DTSTART:20270107T180000
+DTEND:20270107T190000
+SUMMARY:Machop Spotlight Hour
+LOCATION:The Shoppes at Chino Hills\, 13920 City Center Dr\, Chino Hills\, 
+ CA 91709
+DESCRIPTION:Machop (100% 730)\n2× Transfer Candy\nhttps://catitomeister.gi
+ thub.io/pogo-squad/
+END:VEVENT
+BEGIN:VEVENT
 UID:super-mega-raid-day-january-2027@pogo-squad
-DTSTAMP:20261215T043840Z
+DTSTAMP:20261216T033209Z
 DTSTART:20270109T140000
 DTEND:20270109T170000
 SUMMARY:Super Mega Raid Day
@@ -325,18 +334,74 @@ LOCATION:The Shoppes at Chino Hills\, 13920 City Center Dr\, Chino Hills\,
 DESCRIPTION:https://catitomeister.github.io/pogo-squad/
 END:VEVENT
 BEGIN:VEVENT
+UID:winter-marathon-warming-up-2027@pogo-squad
+DTSTAMP:20261216T033209Z
+DTSTART:20270105T100000
+DTEND:20270111T200000
+SUMMARY:Winter Marathon: Warming Up
+LOCATION:The Shoppes at Chino Hills\, 13920 City Center Dr\, Chino Hills\, 
+ CA 91709
+DESCRIPTION:Boosted Shiny odds for Machop and Scraggy\n2× XP for spinning 
+ PokéStops with the free GO Pass\n3× XP for spinning PokéStops with GO P
+ ass Deluxe\nhttps://catitomeister.github.io/pogo-squad/
+END:VEVENT
+BEGIN:VEVENT
+UID:max-mondays-2027-01-11@pogo-squad
+DTSTAMP:20261216T033209Z
+DTSTART:20270111T060000
+DTEND:20270111T210000
+SUMMARY:Dynamax Slowpoke during Max Monday
+LOCATION:The Shoppes at Chino Hills\, 13920 City Center Dr\, Chino Hills\, 
+ CA 91709
+DESCRIPTION:Slowpoke (100% 700)\nhttps://catitomeister.github.io/pogo-squad
+ /
+END:VEVENT
+BEGIN:VEVENT
+UID:mega-latios-in-mega-raids-january-2027@pogo-squad
+DTSTAMP:20261216T033209Z
+DTSTART:20270106T060000
+DTEND:20270112T220000
+SUMMARY:Mega Latios in Mega Raids
+LOCATION:The Shoppes at Chino Hills\, 13920 City Center Dr\, Chino Hills\, 
+ CA 91709
+DESCRIPTION:Mega Latios (100% 2178)\nhttps://catitomeister.github.io/pogo-s
+ quad/
+END:VEVENT
+BEGIN:VEVENT
+UID:raidhour20270113@pogo-squad
+DTSTAMP:20261216T033209Z
+DTSTART:20270113T180000
+DTEND:20270113T190000
+SUMMARY:Mega Latias Raid Hour
+LOCATION:The Shoppes at Chino Hills\, 13920 City Center Dr\, Chino Hills\, 
+ CA 91709
+DESCRIPTION:Latias (100% 2006)\nhttps://catitomeister.github.io/pogo-squad/
+END:VEVENT
+BEGIN:VEVENT
+UID:pokemonspotlighthour2027-01-14@pogo-squad
+DTSTAMP:20261216T033209Z
+DTSTART:20270114T180000
+DTEND:20270114T190000
+SUMMARY:Shroomish Spotlight Hour
+LOCATION:The Shoppes at Chino Hills\, 13920 City Center Dr\, Chino Hills\, 
+ CA 91709
+DESCRIPTION:Shroomish (100% 463)\n2× Catch Stardust\nhttps://catitomeister
+ .github.io/pogo-squad/
+END:VEVENT
+BEGIN:VEVENT
 UID:january-communityday2027@pogo-squad
-DTSTAMP:20261215T043840Z
+DTSTAMP:20261216T033209Z
 DTSTART:20270116T140000
 DTEND:20270116T170000
 SUMMARY:January Community Day
 LOCATION:The Shoppes at Chino Hills\, 13920 City Center Dr\, Chino Hills\, 
  CA 91709
-DESCRIPTION:https://catitomeister.github.io/pogo-squad/
+DESCRIPTION:Increased Spawns\n3x Catch Stardust\n2x Catch Candy\nhttps://ca
+ titomeister.github.io/pogo-squad/
 END:VEVENT
 BEGIN:VEVENT
 UID:choose-your-path-daydream-destinations-2027-01-12@pogo-squad
-DTSTAMP:20261215T043840Z
+DTSTAMP:20261216T033209Z
 DTSTART:20270112T100000
 DTEND:20270118T200000
 SUMMARY:Choose Your Path: Daydream Destinations (January 12\, 2027)
@@ -345,8 +410,52 @@ LOCATION:The Shoppes at Chino Hills\, 13920 City Center Dr\, Chino Hills\,
 DESCRIPTION:https://catitomeister.github.io/pogo-squad/
 END:VEVENT
 BEGIN:VEVENT
+UID:max-mondays-2027-01-18@pogo-squad
+DTSTAMP:20261216T033209Z
+DTSTART:20270118T060000
+DTEND:20270118T210000
+SUMMARY:Dynamax Mareanie during Max Monday
+LOCATION:The Shoppes at Chino Hills\, 13920 City Center Dr\, Chino Hills\, 
+ CA 91709
+DESCRIPTION:Mareanie (100% 555)\nhttps://catitomeister.github.io/pogo-squad
+ /
+END:VEVENT
+BEGIN:VEVENT
+UID:mega-latias-in-mega-raids-january-2027@pogo-squad
+DTSTAMP:20261216T033209Z
+DTSTART:20270113T060000
+DTEND:20270119T220000
+SUMMARY:Mega Latias in Mega Raids
+LOCATION:The Shoppes at Chino Hills\, 13920 City Center Dr\, Chino Hills\, 
+ CA 91709
+DESCRIPTION:Mega Latias (100% 2006)\nhttps://catitomeister.github.io/pogo-s
+ quad/
+END:VEVENT
+BEGIN:VEVENT
+UID:raidhour20270120@pogo-squad
+DTSTAMP:20261216T033209Z
+DTSTART:20270120T180000
+DTEND:20270120T190000
+SUMMARY:Raikou\, Entei\, and Suicune Raid Hour
+LOCATION:The Shoppes at Chino Hills\, 13920 City Center Dr\, Chino Hills\, 
+ CA 91709
+DESCRIPTION:Raikou (100% 1972)\, Entei (100% 1984)\, Suicune (100% 1704)\nh
+ ttps://catitomeister.github.io/pogo-squad/
+END:VEVENT
+BEGIN:VEVENT
+UID:pokemonspotlighthour2027-01-21@pogo-squad
+DTSTAMP:20261216T033209Z
+DTSTART:20270121T180000
+DTEND:20270121T190000
+SUMMARY:Goldeen\, Remoraid\, and Finneon Spotlight Hour
+LOCATION:The Shoppes at Chino Hills\, 13920 City Center Dr\, Chino Hills\, 
+ CA 91709
+DESCRIPTION:Goldeen (100% 658)\, Remoraid (100% 521)\, Finneon (100% 555)\n
+ 2× Evolution XP\nhttps://catitomeister.github.io/pogo-squad/
+END:VEVENT
+BEGIN:VEVENT
 UID:max-battle-day-january-2027@pogo-squad
-DTSTAMP:20261215T043840Z
+DTSTAMP:20261216T033209Z
 DTSTART:20270123T140000
 DTEND:20270123T170000
 SUMMARY:Max Battle Day
@@ -355,8 +464,73 @@ LOCATION:The Shoppes at Chino Hills\, 13920 City Center Dr\, Chino Hills\,
 DESCRIPTION:https://catitomeister.github.io/pogo-squad/
 END:VEVENT
 BEGIN:VEVENT
+UID:gone-fishing-2027@pogo-squad
+DTSTAMP:20261216T033209Z
+DTSTART:20270119T100000
+DTEND:20270125T200000
+SUMMARY:Gone Fishing
+LOCATION:The Shoppes at Chino Hills\, 13920 City Center Dr\, Chino Hills\, 
+ CA 91709
+DESCRIPTION:https://catitomeister.github.io/pogo-squad/
+END:VEVENT
+BEGIN:VEVENT
+UID:max-mondays-2027-01-25@pogo-squad
+DTSTAMP:20261216T033209Z
+DTSTART:20270125T060000
+DTEND:20270125T210000
+SUMMARY:Dynamax Trapinch during Max Monday
+LOCATION:The Shoppes at Chino Hills\, 13920 City Center Dr\, Chino Hills\, 
+ CA 91709
+DESCRIPTION:Trapinch (100% 728)\nhttps://catitomeister.github.io/pogo-squad
+ /
+END:VEVENT
+BEGIN:VEVENT
+UID:mega-mawile-in-mega-raids-january-2027@pogo-squad
+DTSTAMP:20261216T033209Z
+DTSTART:20270120T060000
+DTEND:20270126T220000
+SUMMARY:Mega Mawile in Mega Raids
+LOCATION:The Shoppes at Chino Hills\, 13920 City Center Dr\, Chino Hills\, 
+ CA 91709
+DESCRIPTION:Mega Mawile (100% 934)\nhttps://catitomeister.github.io/pogo-sq
+ uad/
+END:VEVENT
+BEGIN:VEVENT
+UID:raikou-entei-suicune-in-5-star-raid-battles-january-2027@pogo-squad
+DTSTAMP:20261216T033209Z
+DTSTART:20270120T060000
+DTEND:20270126T220000
+SUMMARY:Raikou\, Entei\, and Suicune in 5-star Raid Battles
+LOCATION:The Shoppes at Chino Hills\, 13920 City Center Dr\, Chino Hills\, 
+ CA 91709
+DESCRIPTION:Raikou (100% 1972)\, Entei (100% 1984)\, Suicune (100% 1704)\nh
+ ttps://catitomeister.github.io/pogo-squad/
+END:VEVENT
+BEGIN:VEVENT
+UID:raidhour20270127@pogo-squad
+DTSTAMP:20261216T033209Z
+DTSTART:20270127T180000
+DTEND:20270127T190000
+SUMMARY:Reshiram Raid Hour
+LOCATION:The Shoppes at Chino Hills\, 13920 City Center Dr\, Chino Hills\, 
+ CA 91709
+DESCRIPTION:Reshiram (100% 2307)\nhttps://catitomeister.github.io/pogo-squa
+ d/
+END:VEVENT
+BEGIN:VEVENT
+UID:pokemonspotlighthour2027-01-28@pogo-squad
+DTSTAMP:20261216T033209Z
+DTSTART:20270128T180000
+DTEND:20270128T190000
+SUMMARY:Stunky Spotlight Hour
+LOCATION:The Shoppes at Chino Hills\, 13920 City Center Dr\, Chino Hills\, 
+ CA 91709
+DESCRIPTION:Stunky (100% 657)\n2× Catch XP\nhttps://catitomeister.github.i
+ o/pogo-squad/
+END:VEVENT
+BEGIN:VEVENT
 UID:super-mega-raid-day-january-30-2027@pogo-squad
-DTSTAMP:20261215T043840Z
+DTSTAMP:20261216T033209Z
 DTSTART:20270130T140000
 DTEND:20270130T170000
 SUMMARY:Super Mega Raid Day
@@ -366,7 +540,7 @@ DESCRIPTION:https://catitomeister.github.io/pogo-squad/
 END:VEVENT
 BEGIN:VEVENT
 UID:choose-your-path-daydream-destinations-2027-01-26@pogo-squad
-DTSTAMP:20261215T043840Z
+DTSTAMP:20261216T033209Z
 DTSTART:20270126T100000
 DTEND:20270201T200000
 SUMMARY:Choose Your Path: Daydream Destinations (January 26\, 2027)
@@ -375,8 +549,40 @@ LOCATION:The Shoppes at Chino Hills\, 13920 City Center Dr\, Chino Hills\,
 DESCRIPTION:https://catitomeister.github.io/pogo-squad/
 END:VEVENT
 BEGIN:VEVENT
+UID:shadow-palkia-in-shadow-raids-january-2027@pogo-squad
+DTSTAMP:20261216T033209Z
+DTSTART:20270106T060000
+DTEND:20270202T220000
+SUMMARY:Shadow Palkia in Shadow Raids
+LOCATION:The Shoppes at Chino Hills\, 13920 City Center Dr\, Chino Hills\, 
+ CA 91709
+DESCRIPTION:Palkia (100% 2280)\nhttps://catitomeister.github.io/pogo-squad/
+END:VEVENT
+BEGIN:VEVENT
+UID:mega-steelix-in-mega-raids-january-2027@pogo-squad
+DTSTAMP:20261216T033209Z
+DTSTART:20270127T060000
+DTEND:20270202T220000
+SUMMARY:Mega Steelix in Mega Raids
+LOCATION:The Shoppes at Chino Hills\, 13920 City Center Dr\, Chino Hills\, 
+ CA 91709
+DESCRIPTION:Mega Steelix (100% 1379)\nhttps://catitomeister.github.io/pogo-
+ squad/
+END:VEVENT
+BEGIN:VEVENT
+UID:reshiram-in-5-star-raid-battles-january-2027@pogo-squad
+DTSTAMP:20261216T033209Z
+DTSTART:20270127T060000
+DTEND:20270202T220000
+SUMMARY:Reshiram in 5-star Raid Battles
+LOCATION:The Shoppes at Chino Hills\, 13920 City Center Dr\, Chino Hills\, 
+ CA 91709
+DESCRIPTION:Reshiram (100% 2307)\nhttps://catitomeister.github.io/pogo-squa
+ d/
+END:VEVENT
+BEGIN:VEVENT
 UID:february-communityday2027@pogo-squad
-DTSTAMP:20261215T043840Z
+DTSTAMP:20261216T033209Z
 DTSTART:20270206T140000
 DTEND:20270206T170000
 SUMMARY:February Community Day
@@ -386,7 +592,7 @@ DESCRIPTION:https://catitomeister.github.io/pogo-squad/
 END:VEVENT
 BEGIN:VEVENT
 UID:raid-day-february-2027@pogo-squad
-DTSTAMP:20261215T043840Z
+DTSTAMP:20261216T033209Z
 DTSTART:20270213T140000
 DTEND:20270213T170000
 SUMMARY:Raid Day
@@ -396,7 +602,7 @@ DESCRIPTION:https://catitomeister.github.io/pogo-squad/
 END:VEVENT
 BEGIN:VEVENT
 UID:ultra-night-pokemon-go-tour-alola-kaohsiung-2027@pogo-squad
-DTSTAMP:20261215T043840Z
+DTSTAMP:20261216T033209Z
 DTSTART:20270219T090000Z
 DTEND:20270221T110000Z
 SUMMARY:Ultra Night at Pokémon GO Tour: Alola - Kaohsiung 2027
@@ -407,7 +613,7 @@ DESCRIPTION:Additional 5\,000 XP from completed raids\n2× Candy for catchi
 END:VEVENT
 BEGIN:VEVENT
 UID:choose-your-path-daydream-destinations-2027-02-16@pogo-squad
-DTSTAMP:20261215T043840Z
+DTSTAMP:20261216T033209Z
 DTSTART:20270216T100000
 DTEND:20270221T200000
 SUMMARY:Choose Your Path: Daydream Destinations (February 16\, 2027)
@@ -417,7 +623,7 @@ DESCRIPTION:https://catitomeister.github.io/pogo-squad/
 END:VEVENT
 BEGIN:VEVENT
 UID:ultra-night-pokemon-go-tour-alola-los-angeles-2027@pogo-squad
-DTSTAMP:20261215T043840Z
+DTSTAMP:20261216T033209Z
 DTSTART:20270220T020000Z
 DTEND:20270222T040000Z
 SUMMARY:Ultra Night at Pokémon GO Tour: Alola - Los Angeles 2027
@@ -428,7 +634,7 @@ DESCRIPTION:Additional 5\,000 XP from completed raids\n2× Candy for catchi
 END:VEVENT
 BEGIN:VEVENT
 UID:pokemon-go-tour-alola-global-2027@pogo-squad
-DTSTAMP:20261215T043840Z
+DTSTAMP:20261216T033209Z
 DTSTART:20270227T100000
 DTEND:20270228T180000
 SUMMARY:Pokémon GO Tour: Alola - Global 2027
@@ -441,7 +647,7 @@ DESCRIPTION:Up to 6 Special Trades per day\n1/2 Stardust cost for trades\nU
 END:VEVENT
 BEGIN:VEVENT
 UID:minior-showers-eta-aquariids-2027@pogo-squad
-DTSTAMP:20261215T043840Z
+DTSTAMP:20261216T033209Z
 DTSTART:20270503T170000
 DTEND:20270508T235900
 SUMMARY:Minior Showers: Eta Aquariids 2027
@@ -453,7 +659,7 @@ DESCRIPTION:Minior\nIncreased Stardust for catching Minior\nIncreased chanc
 END:VEVENT
 BEGIN:VEVENT
 UID:minior-showers-southern-delta-aquariids-2027@pogo-squad
-DTSTAMP:20261215T043840Z
+DTSTAMP:20261216T033209Z
 DTSTART:20270728T170000
 DTEND:20270802T235900
 SUMMARY:Minior Showers: Southern Delta Aquariids 2027
@@ -465,7 +671,7 @@ DESCRIPTION:Minior\nIncreased Stardust for catching Minior\nIncreased chanc
 END:VEVENT
 BEGIN:VEVENT
 UID:minior-showers-perseids-2027@pogo-squad
-DTSTAMP:20261215T043840Z
+DTSTAMP:20261216T033209Z
 DTSTART:20270810T170000
 DTEND:20270815T235900
 SUMMARY:Minior Showers: Perseids 2027
