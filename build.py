@@ -388,13 +388,19 @@ def write_pokedex(stats):
     # (Pyukumuku was missing in Dec 2026). Listing one that isn't out yet does no harm.
     for r in stats:
         by_id.setdefault(r["pokemon_id"], []).append(r)
+    # what each form evolves into: Pokémon number + regional tag (costumes and other forms count as plain),
+    # so Galarian Zigzagoon -> Galarian Linoone stays apart from Zigzagoon -> Linoone
+    region = lambda f: next((t for t in ("Alola", "Galarian", "Hisuian", "Paldea") if (f or "").startswith(t)), "")
+    evo_to = {(e["pokemon_id"], e["form"]): tuple(sorted({(c["pokemon_id"], region(c.get("form"))) for c in e["evolutions"]}))
+              for e in evolutions}
     dex = {}
-    for pid in sorted(by_id):                 # Normal form first; other forms only if their stats differ (skips costumes)
-        seen = set()
+    for pid in sorted(by_id):                 # Normal form first; regional forms always; other forms only if stats or
+        seen = set()                          # evolutions differ (skips costumes; keeps Paldean Wooper, same stats as Wooper)
         for r in sorted(by_id[pid], key=lambda r: (r["form"] != "Normal", r["form"])):
             tri = (r["base_attack"], r["base_defense"], r["base_stamina"])
-            if tri not in seen:
-                seen.add(tri)
+            sig = (tri, region(r["form"]), evo_to.get((pid, r["form"]), evo_to.get((pid, "Normal"), ())))
+            if sig not in seen:
+                seen.add(sig)
                 dex[f'{pid}:{r["form"]}'] = [form_label(r["pokemon_name"], r["form"]), *tri, []]
 
     def child_key(pid, form):
